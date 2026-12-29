@@ -1,0 +1,48 @@
+star    support 5  orbit  280  aut on support 24
+paw     support 4  orbit  840  aut on support  2
+triE    support 5  orbit  560  aut on support 12
+match   support 8  orbit  105  aut on support 384
+cycle   support 4  orbit  210  aut on support  8
+path    support 5  orbit 3360  aut on support  2
+fork    support 5  orbit 3360  aut on support  2
+clawE   support 6  orbit 1680  aut on support 12
+pathE   support 6  orbit 5040  aut on support  4
+twoP3   support 6  orbit 2520  aut on support  8
+wedge2  support 7  orbit 2520  aut on support 16
+Exhausted all 20475 four-edge sets in K_8.
+Signed forest weights: [(2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 5), (4, 6), (4, 7), (4, 8)]
+star    (18, 0, -16, 0, 0, 5, 0, 0, 0)
+paw     (15, 4, -12, 0, 0, 0, 0, 0, 0)
+triE    (9, 12, 0, -18, 0, 0, 0, 0, 0)
+match   (0, 24, 0, 0, -32, 0, 0, 0, 16)
+cycle   (12, 8, -16, 0, 0, 0, 0, 0, 0)
+path    (9, 12, -8, -12, 0, 5, 0, 0, 0)
+fork    (12, 8, -12, -6, 0, 5, 0, 0, 0)
+clawE   (9, 12, -4, -18, 0, 0, 8, 0, 0)
+pathE   (6, 16, -4, -12, -8, 0, 8, 0, 0)
+twoP3   (6, 16, 0, -24, 0, 0, 9, 0, 0)
+wedge2  (3, 20, 0, -12, -16, 0, 0, 12, 0)
+n= 4, k= 3, D=  3, winners=paw, max=1, predicted=paw (1)
+n= 4, k= 4, D= -1, winners=paw,cycle, max=0, predicted=triE (infeasible)
+n= 5, k= 3, D=  6, winners=star, max=12, predicted=star (12)
+n= 5, k= 4, D=  2, winners=star, max=16, predicted=paw (15)
+n= 5, k= 5, D= -2, winners=triE, max=12, predicted=match (infeasible)
+n= 6, k= 3, D=  9, winners=star, max=34, predicted=star (34)
+n= 6, k= 4, D=  5, winners=star, max=98, predicted=star (98)
+n= 6, k= 5, D=  1, winners=paw, max=191, predicted=paw (191)
+n= 6, k= 6, D= -3, winners=twoP3, max=225, predicted=match (infeasible)
+n= 7, k= 3, D= 12, winners=star, max=71, predicted=star (71)
+n= 7, k= 4, D=  8, winners=star, max=308, predicted=star (308)
+n= 7, k= 5, D=  4, winners=star, max=1118, predicted=star (1118)
+n= 7, k= 6, D=  0, winners=paw,triE, max=2808, predicted=paw (2808)
+n= 7, k= 7, D= -4, winners=wedge2, max=4200, predicted=match (infeasible)
+n= 8, k= 6, D=  3, winners=star, max=16287, predicted=paw (16200)
+n= 8, k= 7, D= -1, winners=match, max=49000, predicted=triE (48461)
+n=12, k= 9, D=  3, winners=star, max=625600827, predicted=paw (625289544)
+n=12, k=10, D= -1, winners=match, max=3624960000, predicted=triE (3622200000)
+n=16, k=12, D=  3, winners=star, max=76625085210624, predicted=paw (76620158337024)
+n=16, k=13, D= -1, winners=match, max=655081465788464, predicted=triE (655035031885884)
+Matrix-Tree cross-checks through n=17: 1263
+8 <= n <= 1000, 3 <= k <= n. Pairs: 498486
+By winner: {('star',): 372750, ('match',): 124500, ('paw',): 990, ('triE',): 246}
+Exceptions: [(8, 6, ('star',)), (8, 7, ('match',)), (12, 9, ('star',)), (12, 10, ('match',)), (16, 12, ('star',)), (16, 13, ('match',))]

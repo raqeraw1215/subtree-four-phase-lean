@@ -1,0 +1,17 @@
+Manuscript build and review, 29 December 2026 UTC
+Tectonic 0.17.0
+$ tectonic --untrusted --keep-logs paper/main.tex
+note: Running TeX ...
+note: Rerunning TeX because "main.out" changed ...
+note: Rerunning TeX because "main.out" changed ...
+note: Running xdvipdfmx ...
+note: Writing `paper\main.log` (24.9892578125 KiB)
+note: Writing `paper\main.pdf` (126.7099609375 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+
+PDF SHA-256 363748397b112a81e4e100bf2f1cdf116c8d098e9ad626f1279a3ae4c64545db
+14 pages, all fonts embedded. No unresolved citations or references.
+No overfull or underfull boxes. All 13 bibliography keys cited.
+Checked 11 weight rows, 28 gap summaries, six four-edge exceptions,
+325 entries in the fixed-m ranges, 12 fourth-order tie coefficients,
+the four small-host rows and the sweep totals.

@@ -1,0 +1,16 @@
+m= 4 D= 4 S  third=39/2  fourth=-389/16
+m= 4 D= 4 Q  third=39/2  fourth=-641/16
+m= 5 D= 4 S  third=135/4  fourth=-1425/16
+m= 5 D= 4 Q  third=135/4  fourth=-2109/16
+m=13 D=-3 M  third=0  fourth=0
+m=13 D=-3 Q  third=0  fourth=-1086
+m=16 D=-3 Q  third=45/2  fourth=-36885/16
+m=16 D=-3 R  third=45/2  fourth=-35055/16
+m=16 D=-1 S  third=120  fourth=-13835/4
+m=16 D=-1 Q  third=120  fourth=-61445/16
+m=32 D=-5 M  third=0  fourth=0
+m=32 D=-5 S  third=0  fourth=-31155/2
+m= 32 D= -5 S minus M, fourth=-31155/2
+m= 98 D=-16 S minus M, fourth=-14259/2
+m=104 D=-17 S minus M, fourth=341445/8
+All six leading ties and 40 star-matching comparisons verified.

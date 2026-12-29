@@ -1,0 +1,38 @@
+ m records   -6 -5 -4 -3 -2 -1  0  1  2  3  4  5  6
+ 3       5     M  M  M  M  M  Q  Q  Q  Q  Q  Q  Q  Q
+tie 4 4 S=-389/16 Q=-641/16
+ 4       9     M  M  M  M  M  R  Q  Q  Q  Q  S  S  S
+tie 5 4 S=-1425/16 Q=-2109/16
+ 5      17     M  M  M  M  M  Q  Q  Q  Q  Q  S  S  S
+ 6      31     M  M  M  M  Q  Q  Q  Q  Q  Q  Q  Q  S
+ 7      54     M  M  M  M  R  Q  Q  Q  Q  S  S  S  S
+ 8      90     M  M  M  M  Q  Q  Q  Q  S  S  S  S  S
+ 9     151     M  M  M  M  Q  Q  Q  Q  S  S  S  S  S
+10     244     M  M  M  M  Q  Q  Q  Q  S  S  S  S  S
+11     387     M  M  M  M  Q  Q  Q  S  S  S  S  S  S
+12     607     M  M  M  M  Q  Q  Q  S  S  S  S  S  S
+tie 13 -3 M=0 Q=-1086
+13     933     M  M  M  M  Q  Q  S  S  S  S  S  S  S
+14    1420     M  M  M  Q  Q  Q  S  S  S  S  S  S  S
+15    2136     M  M  M  Q  Q  Q  S  S  S  S  S  S  S
+tie 16 -3 Q=-36885/16 R=-35055/16
+tie 16 -1 S=-13835/4 Q=-61445/16
+16    3173     M  M  M  R  Q  S  S  S  S  S  S  S  S
+17    4657     M  M  M  Q  Q  S  S  S  S  S  S  S  S
+18    6799     M  M  M  Q  Q  S  S  S  S  S  S  S  S
+19    9803     M  M  M  Q  Q  S  S  S  S  S  S  S  S
+20   14048     M  M  M  Q  S  S  S  S  S  S  S  S  S
+21   19956     M  M  Q  Q  S  S  S  S  S  S  S  S  S
+22   28179     M  M  R  Q  S  S  S  S  S  S  S  S  S
+23   39467     M  M  Q  Q  S  S  S  S  S  S  S  S  S
+24   54996     M  M  Q  S  S  S  S  S  S  S  S  S  S
+25   76104     M  M  Q  S  S  S  S  S  S  S  S  S  S
+26  104802     M  M  Q  S  S  S  S  S  S  S  S  S  S
+27  143481     M  M  Q  S  S  S  S  S  S  S  S  S  S
+28  195485     M  M  Q  S  S  S  S  S  S  S  S  S  S
+29  264941     M  M  S  S  S  S  S  S  S  S  S  S  S
+30  357635     M  M  S  S  S  S  S  S  S  S  S  S  S
+31  480408     M  M  S  S  S  S  S  S  S  S  S  S  S
+tie 32 -5 M=0 S=-31155/2
+32  642723     M  M  S  S  S  S  S  S  S  S  S  S  S
+Total records: 2452741

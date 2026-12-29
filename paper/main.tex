@@ -1,0 +1,885 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor,fancyhdr,tikz}
+\definecolor{ink}{HTML}{173753}
+\definecolor{link}{HTML}{145978}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Four Extremal Phases for Subtree Counts in Nearly Complete Graphs},
+ pdfauthor={AI-assisted research manuscript}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Four extremal phases for subtree counts}}
+\fancyhead[R]{\small\color{ink}29 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,:#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\sq}{\mathbin{\dot\cup}}
+\newcommand{\repo}{https://github.com/raqeraw1215/subtree-four-phase-lean}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries\color{ink}Four Extremal Phases for Subtree Counts\\[3pt]in Nearly Complete Graphs\par}
+\vspace{7pt}
+{\large Prescribed tree order and a fixed number of missing edges\par}
+\vspace{7pt}
+{\small Research manuscript \quad$\cdot$\quad 29 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Which four edges should one delete from a clique to preserve the most trees
+on exactly \(k\) vertices? For \(n\ge17\) the answer passes from a star to a
+paw, then to a triangle with a disjoint edge, and finally to a matching.
+We prove strictness and give every exception down to \(n=8\).
+For any fixed number of deletions we compute two terms of the difference
+from a matching at bounded distance from \(k=3(n+1)/4\). A degree bound and
+a finite check give the eventual maximizers for all fixed deletion counts.
+Only stars and matchings remain from 29 deletions onward. Lean~4 verifies
+the four-edge classification, the expansions and the critical comparison
+of the star with the matching.
+\end{abstract}
+
+\section{Introduction}
+Let \(s_k(G)\) count the tree subgraphs of a finite simple graph \(G\)
+on exactly \(k\) vertices. The edges used by the tree are part of the
+choice. Extra edges of \(G\) on its vertices are allowed. Equivalently,
+sum the number of spanning trees of \(G[I]\) over vertex sets \(I\)
+of size \(k\). Write \(G_H=K_n-E(H)\) and omit isolated vertices when
+describing \(H\). Our objective is the absolute count \(s_k(G_H)\).
+
+For \(k=3\) two incident missing edges exclude fewer trees together than
+two disjoint ones. At \(k=n\) disjoint deletions are optimal whenever they
+fit~\cite{Shier}. Between these extremes the pair comparison vanishes
+at \(4k=3(n+1)\). The contribution from three edges then matters, and a
+fourth edge distinguishes two ways of placing a triangle.
+
+\section{Main theorem}
+\begin{theorem}\label{thm:four}
+Let \(n\ge17\), \(3\le k\le n\) and \(D=3(n+1)-4k\). Among graphs on
+\(n\) vertices with exactly four missing edges the unique maximizer of
+\(s_k\), up to isomorphism, is \(G_H\) with
+\[
+\begin{array}{c|cccc}
+D & \ge4 & 0,1,2,3 & -1 & \le-2\\ \hline
+H & K_{1,4} & \text{paw} & K_3\sq K_2 & 4K_2 .
+\end{array}
+\]
+The paw is a triangle with a pendant edge. For \(8\le n<17\) the
+only changes occur at \(n=8,12,16\). At each such \(n\) the star wins at
+\(D=3\) and the matching at \(D=-1\), again uniquely.
+\end{theorem}
+
+For \(n=20\) all four winners occur at consecutive orders. The drawings
+show only the edges to delete.
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,draw=ink,color=ink,line width=.8pt,
+  vertex/.style={circle,fill=ink,inner sep=1.9pt},every node/.style={font=\small}]
+\draw (-15,-15)--(15,15) (-15,15)--(15,-15);
+\foreach \x/\y in {0/0,-15/-15,-15/15,15/-15,15/15}
+  \node[vertex] at (\x,\y) {};
+\draw (76,-13)--(92,15)--(108,-13)--cycle (108,-13)--(132,-13);
+\foreach \x/\y in {76/-13,92/15,108/-13,132/-13}
+  \node[vertex] at (\x,\y) {};
+\draw (179,-13)--(195,15)--(211,-13)--cycle (231,-13)--(231,15);
+\foreach \x/\y in {179/-13,195/15,211/-13,231/-13,231/15}
+  \node[vertex] at (\x,\y) {};
+\foreach \x in {281,297,313,329}
+  \draw (\x,-13) node[vertex]{}--(\x,15) node[vertex]{};
+\foreach \x/\k/\d in {0/14/7,103/15/3,205/16/-1,305/17/-5}
+  \node at (\x,-32) {\(k=\k,\ D=\d\)};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{Counting trees through a forest}
+To compare hosts we divide all their counts by the same clique count.
+We first prove the classical forest extension formula~\cite{Moon,CK}.
+Marking an oriented edge gives a proof well suited to finite sums.
+
+\begin{lemma}\label{lem:forest}
+On a fixed set of \(k\ge1\) vertices let \(B\) be a forest with \(q\)
+components of orders \(c_1,\ldots,c_q\), including singletons. If
+\(X(B)\) counts its spanning-tree extensions, then
+\begin{equation}\label{eq:forest}
+                  k^2 X(B)= k^q\prod_{i=1}^q c_i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(q=1\), the forest is already a spanning tree and both sides equal
+\(k^2\). Suppose \(q>1\) and use the result for \(q-1\) components.
+Each extension marks one of its \(q-1\) added edges, in either orientation.
+The endpoints must be in different components of \(B\), since an edge
+within one would give a cycle. Conversely, any choice of endpoints in
+different components followed by an extension of the enlarged forest
+gives precisely one marked object.
+
+For the ordered component pair \(i,j\) there are \(c_ic_j\) endpoint choices.
+After inserting the edge, the merged component has order \(c_i+c_j\).
+Putting \(c=\prod_i c_i\), the induction hypothesis gives
+\[
+\begin{aligned}
+ 2(q-1)k^2 X(B)
+   &=\sum_{i\ne j} c_i c_j\, k^{q-1}(c_i+c_j)\prod_{\ell\ne i,j} c_\ell\\
+   &= k^{q-1}c\sum_{i\ne j}(c_i+c_j)
+    =2(q-1)k^q c .
+\end{aligned}
+\]
+Cancel the positive factor \(2(q-1)\).
+\end{proof}
+
+For the empty forest this proves Cayley's count \(k^{k-2}\) for \(k\ge2\).
+We use the falling factorial \((z)_v=\prod_{i=0}^{v-1}(z-i)\).
+For an edge set \(B\) write \(r=|B|\) and let \(v\) count its incident
+vertices. Define \(c(B)\) as the product of the nontrivial component orders
+for a forest, with \(c(\varnothing)=1\), and as zero for a cyclic set.
+
+\begin{lemma}\label{lem:sieve}
+Choose a uniform \(k\)-set in \(K_n\), then a uniform tree on it,
+where \(2\le k\le n\). The probability of using every edge of \(B\) is
+\[
+ g_B(n,k)=\frac{(k)_v\,c(B)}{(n)_v\,k^r}.
+\]
+Consequently
+\begin{equation}\label{eq:sieve}
+ f_H(n,k):=\frac{s_k(G_H)}{\binom nk k^{k-2}}
+   =\sum_{B\subseteq E(H)}(-1)^{|B|}g_B(n,k).
+\end{equation}
+\end{lemma}
+\begin{proof}
+A cycle cannot occur. The support is contained in the sample with
+probability \(\binom{n-v}{k-v}/\binom nk=(k)_v/(n)_v\) when \(v\le k\).
+For \(v>k\) this event is impossible and the falling factorial vanishes.
+In the first case the forest on the sample has \(q=k-r\) components.
+Divide~\eqref{eq:forest} by \(k^2 k^{k-2}\) to get the conditional
+probability \(c(B)k^{-r}\). Avoiding all the forbidden edges gives
+\eqref{eq:sieve} by inclusion--exclusion.
+\end{proof}
+
+\newpage
+\section{The eleven patterns and their scores}
+To prove Theorem~\ref{thm:four} it suffices to compare eleven explicit
+polynomials. A connected four-edge graph has four or five vertices. On
+four vertices it is unicyclic, giving \(C_4\) or a paw. On five it is a
+tree, hence a star, a path or the tree \(Y\) obtained by subdividing one
+edge of a claw. Indeed the maximum degrees in these three cases are
+\(4,2,3\), respectively. A split of the four edges as \(3+1\) gives three
+possibilities, since the connected three-edge graph is a triangle, a claw
+or a path. Each of \(2+2,2+1+1,1+1+1+1\) gives one possibility.
+These cases are mutually exclusive and exhaust the list.
+
+Write \(S=K_{1,4}\), \(Q=\mathrm{paw}\), \(R=K_3\sq K_2\) and \(M=4K_2\)
+in the four-edge calculation. Subscripts on paths count vertices.
+For each row of the table, column \(rv\) gives the sum of
+\((-1)^r c(B)\) over the subsets of \(r\) edges with \(v\) incident vertices.
+The terms for zero and one edge are common to all rows.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\(H\)&23&24&34&35&36&45&46&47&48\\
+\midrule
+\(S\)&18&0&$-16$&0&0&5&0&0&0\\
+\(Q\)&15&4&$-12$&0&0&0&0&0&0\\
+\(R\)&9&12&0&$-18$&0&0&0&0&0\\
+\(M\)&0&24&0&0&$-32$&0&0&0&16\\
+\(C_4\)&12&8&$-16$&0&0&0&0&0&0\\
+\(P_5\)&9&12&$-8$&$-12$&0&5&0&0&0\\
+\(Y\)&12&8&$-12$&$-6$&0&5&0&0&0\\
+\(K_{1,3}\sq K_2\)&9&12&$-4$&$-18$&0&0&8&0&0\\
+\(P_4\sq K_2\)&6&16&$-4$&$-12$&$-8$&0&8&0&0\\
+\(2P_3\)&6&16&0&$-24$&0&0&9&0&0\\
+\(P_3\sq 2K_2\)&3&20&0&$-12$&$-16$&0&0&12&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+To obtain a row, assign \(3\) to each adjacent pair and \(4\) to each
+disjoint pair. For each of the four triples assign \(-4,-6,-8\) for
+a tree, a two-edge path plus an edge, or a matching, and zero for a
+triangle. The final entry is the product of the component orders if the
+row is a forest. For instance, \(Q\) has five adjacent pairs, one disjoint
+pair, three tree triples and one triangle. Its four-edge term is zero.
+
+For \(n\ge8\) and \(k\ge3\), subtract \(1-8(k-1)/(n)_2\) from
+\(f_H\) and multiply by the positive factor \(k^4(n)_8/(k)_3\).
+The resulting score \(Z_H\) is the row above dotted with
+\begin{equation}\label{eq:basis}
+ U_{rv}=k^{4-r}\prod_{i=3}^{v-1}(k-i)\prod_{i=v}^{7}(n-i).
+\end{equation}
+This follows by cancelling the initial three factors of \((k)_v\) and
+the initial \(v\) factors of \((n)_8\). In particular the score preserves
+strict comparisons even when a later factor is zero.
+The adjacent-pair excess \(3U_{23}-4U_{24}\) is exactly
+\(Dk^2\prod_{i=4}^7(n-i)\). The triple and four-edge columns resolve
+the comparisons near its zero.
+
+\newpage
+\section{Proof of Theorem~\ref{thm:four}}
+\subsection{Certificates for the inequalities}
+In each gap below a graph name stands for its score. For example
+\(Q+R-2Y>0\) implies that at least one of \(Q,R\) beats \(Y\).
+Each substitution uses real \(x,y\ge0\). Each entry
+\((c_0,t,\mu)\) reports the constant coefficient, number of nonzero
+coefficients and \emph{least signed nonzero coefficient} of the gap
+after expansion. Thus \(c_0>0\) and \(\mu>0\) certify strict positivity.
+
+The first substitution is \(n=8+4x+y,\ k=3+3x\).
+The second is \(n=8+x+y,\ k=8+x\). The second group uses averages
+having the same number of adjacent pairs as the pattern being excluded.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrl@{\qquad}lrrr@{}}
+\toprule
+\multicolumn{4}{c}{First substitution}&&\multicolumn{4}{c}{Second substitution}\\
+\cmidrule{1-4}\cmidrule{6-9}
+Gap&\(c_0\)&\(t\)&\(\mu\)&&Gap&\(c_0\)&\(t\)&\(\mu\)\\
+\midrule
+\(S-Q\)&3240&32&27&&\(Q+R-2C_4\)&1920&25&2\\
+\(S-R\)&9720&32&81&&\(Q+R-2Y\)&4560&25&6\\
+\(S-M\)&19440&32&162&&\(R-P_5\)&1320&25&2\\
+\(S-C_4\)&6480&32&54&&\(R-(K_{1,3}\sq K_2)\)&2880&25&4\\
+\(S-P_5\)&9720&32&81&&\(2R+M-3(P_4\sq K_2)\)&2880&25&4\\
+\(S-Y\)&6480&32&54&&\(2R+M-3(2P_3)\)&2520&22&4\\
+\(S-(K_{1,3}\sq K_2)\)&9720&32&81&&\(R+2M-3(P_3\sq2K_2)\)&1440&22&2\\
+\(S-(P_4\sq K_2)\)&12960&32&108\\
+\(S-(2P_3)\)&12960&32&108\\
+\(S-(P_3\sq2K_2)\)&16200&32&135\\
+\bottomrule
+\end{tabular}
+\end{center}
+It remains to order \(S,Q,R,M\) when \(k\) is large. The following
+comparisons will be used only on the indicated parametrizations.
+\begin{center}
+\small
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Gap&\(n\)&\(k\)&\(c_0\)&\(t\)&\(\mu\)\\
+\midrule
+\(S-Q\)&\(11+4x+y\)&\(8+3x\)&92640&31&27\\
+\(Q-R\)&\(11+4x+y\)&\(9+3x\)&38880&32&54\\
+\(R-M\)&\(11+4x+y\)&\(9+3x\)&96480&32&81\\
+\(Q-S\)&\(9+4x+y\)&\(7+3x+y\)&240&35&1\\
+\(Q-S\)&\(20+4x+y\)&\(15+3x+y\)&163800&35&1\\
+\(R-Q\)&\(12+4x+y\)&\(10+3x+y\)&159600&35&2\\
+\(R-M\)&\(20+4x\)&\(16+3x\)&1233024&7&3456\\
+\(M-R\)&\(13+4x+y\)&\(11+3x+y\)&1061088&35&3\\
+\(M-R\)&\(8+4x+y\)&\(8+3x+y\)&11520&35&3\\
+\(M-Q\)&\(8+4x+y\)&\(8+3x+y\)&21120&35&5\\
+\(M-S\)&\(8+4x+y\)&\(8+3x+y\)&32040&35&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here is an integer recurrence for reproducing both tables directly
+from~\eqref{eq:basis}. Form the same linear combination of rows as in
+the gap. For each column start with its signed coefficient at \((0,0)\)
+and zeros elsewhere. For each linear factor \(\lambda+\xi x+\tau y\) of that column
+after substitution replace its array by
+\[
+ \gamma'_{ij}=\lambda\gamma_{ij}+\xi\gamma_{i-1,j}+\tau\gamma_{i,j-1}.
+\]
+Use zeros at negative indices and add the nine final arrays. Total degree
+at most seven suffices. The 28 arrays have 836 positive entries in total.
+The Lean proofs separately expand the expressions by ring normalization.
+
+\newpage
+\subsection{Coverage and strictness}
+Take \(n\ge17\). If \(k\le8\), then \(D\ge22\).
+The first substitution applies with \(x=(k-3)/3\), \(y=(D-15)/3\).
+It shows that \(S\) beats all ten alternatives. If \(k\ge9\), set
+\(x=k-8,\ y=n-k\) in the second substitution. Each of the seven
+excluded scores lies strictly below the largest of \(Q,R,M\).
+Only the four candidates remain.
+
+Put \(a=n-k\), so \(n=3-D+4a\) and \(k=3-D+3a\).
+We now use the last table of gaps.
+\begin{itemize}
+\setlength{\itemsep}{4pt}
+\item When \(D\ge0\), the choice \(x=(k-9)/3,\ y=D/3\)
+gives \(Q>R>M\). If \(D\ge4\), use \(x=(k-8)/3,\ y=(D-4)/3\)
+to obtain \(S>Q\).
+\item For \(0\le D\le2\), the inequality \(n\ge17\) gives \(a\ge4\).
+Use \(x=a-2,\ y=2-D\) to get \(Q>S\).
+At \(D=3\), \(n=4a\) forces \(a\ge5\).
+The next row gives \(Q>S\) with \(x=a-5,\ y=0\).
+\item At \(D=-1\), \(n=4+4a\) forces \(a\ge4\).
+Use \(x=a-4\) for \(R>M\), \(x=a-2,\ y=-1-D\)
+for \(R>Q\), and \(x=a-2,\ y=2-D\) for \(Q>S\).
+\item When \(D\le-2\) and \(a\ge2\), the same last two comparisons give
+\(R>Q>S\). Take \(x=a-2,\ y=-2-D\) to obtain \(M>R\).
+If \(a=0,1\), then \(D=3-n+4a\le-5\). The last three rows with
+\(x=a,\ y=-5-D\) give all three strict comparisons for \(M\).
+\end{itemize}
+
+Complementation commutes with relabelling. Thus the unique winning
+template gives one isomorphism class of hosts, as claimed.
+
+\subsection{The small orders}
+For \(8\le n\le16\) evaluate the eleven rows of~\eqref{eq:basis}
+at each \(k=3,\ldots,n\) and take the largest. All 90 comparisons of
+the winning row against the field are strict. The table gives all departures
+from the rule for \(n\ge17\), with actual counts in its last two columns.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(n\)&\(k\)&\(D\)&Winner&Maximum&Count under the large-\(n\) rule\\
+\midrule
+8&6&3&\(S\)&16287&16200\\
+8&7&$-1$&\(M\)&49000&48461\\
+12&9&3&\(S\)&625600827&625289544\\
+12&10&$-1$&\(M\)&3624960000&3622200000\\
+16&12&3&\(S\)&76625085210624&76620158337024\\
+16&13&$-1$&\(M\)&655081465788464&655035031885884\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the uniform threshold 17 cannot be lowered.
+This completes the proof of Theorem~\ref{thm:four}.\hfill\(\square\)
+
+\newpage
+\section{Fixed offsets for an arbitrary number of deletions}
+Now keep a graph \(H\) with \(m\) edges fixed as the host grows. Let
+\(W\) count its unordered adjacent edge pairs, \(C\) its connected
+acyclic three-edge subsets and \(T\) its triangles. Set
+\[
+                  L=C+9T,\qquad A_D(H)=2DW+L.
+\]
+The following two coefficients explain the change of maximizer.
+Write \(M_m=mK_2\) and \(S_m=K_{1,m}\).
+
+\begin{theorem}\label{thm:limit}
+Fix \(D\in\Z\) and let \(n\) tend to infinity with
+\(k=(3(n+1)-D)/4\) integral. Put \(\alpha=3/4\) and \(\beta=(3-D)/4\).
+Then
+\begin{equation}\label{eq:exp}
+ f_H-f_{M_m}=\frac{3A_D(H)}{8n^3}+\frac{J_D(H)}{n^4}
+                      +O_{H,D}(n^{-5}).
+\end{equation}
+To compute \(J_D\), start with \(WD(\beta+3/2)\).
+For each three- or four-edge subset, add the following quantity
+for its \(v,c=c(B)\) and subtract the same quantity for
+\(v=2r,c=2^r\).
+\begin{equation}\label{eq:fourth}
+\begin{cases}
+ -c\alpha^{v-3}\big((v-3)\beta/\alpha-\binom v2/3\big),&r=3,\\
+ c\alpha^{v-4},&r=4.
+\end{cases}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Pair the edges of \(H\) with those of \(M_m\) in any order.
+The empty and single-edge terms cancel in~\eqref{eq:sieve}.
+Every adjacent pair contributes the exact excess
+\begin{align*}
+ \frac{3(k)_3}{k^2(n)_3}-\frac{4(k)_4}{k^2(n)_4}
+ &=D\,\frac{(k-1)(k-2)}{k(n)_4}\\
+ &=\frac{3D}{4n^3}+\frac{D(\beta+3/2)}{n^4}+O_D(n^{-5}).
+\end{align*}
+For \(r\ge3\) use \(k=\alpha n+\beta\). Expanding the finitely many
+factors of Lemma~\ref{lem:sieve} gives
+\[
+ g_B=\frac{c(B)\alpha^{v-r}}{n^r}
+ \left(1+\frac{(v-r)\beta/\alpha-\binom v2/3}{n}
+             +O_{H,D}(n^{-2})\right).
+\]
+Indeed the powers \(k^{v-r}\) give the term involving \(\beta\), and
+the product of \((1-i/k)/(1-i/n)\) gives
+\((1-1/\alpha)\sum_{i=0}^{v-1}i=-\binom v2/3\) in the first correction.
+
+At order \(n^{-3}\) the signed gain from a triple is
+\(8\alpha^3-c(B)\alpha^{v-3}\). It is zero for three independent edges
+and also for a two-edge path plus an edge, since \(8\alpha^3=6\alpha^2\).
+It is \(3/8\) for a tree and \(27/8\) for a triangle.
+This gives the leading coefficient in~\eqref{eq:exp}. The next terms are
+exactly~\eqref{eq:fourth}. All subsets with at least five edges contribute
+\(O_{H,D}(n^{-5})\) in total.
+\end{proof}
+
+For four deletions the leading scores \(A_D\) of \(S,Q,R,M\), respectively,
+are
+\[
+                   12D+4,\qquad 10D+12,\qquad 6D+9,\qquad 0.
+\]
+In particular \(R\) beats \(Q\) by just one unit at \(D=-1\), while at
+\(D=4\) the first two scores agree. Here the fourth-order coefficient
+favours \(S\) by \(63/4\). The finite proof also handles the orders where
+these leading comparisons have not yet stabilized.
+
+\newpage
+\section{The eventual maximizers}
+Write \(m=\binom{\ell}{2}+b\) with \(0\le b<\ell\).
+Let \(Q_m\) be \(K_\ell\) with one further vertex joined to \(b\)
+clique vertices. Omit that vertex if \(b=0\). When \(b=1\) also write
+\(R_m=K_\ell\sq K_2\). Thus \(Q_4\) and \(R_4\) recover the two
+intermediate patterns.
+
+\begin{theorem}\label{thm:eventual}
+For every fixed \(m\ge4\) and all sufficiently large \(n\) depending
+only on \(m\), the maximum of \(s_k(G_H)\) over \(m\) missing edges
+is unique up to isomorphism for every \(3\le k\le n\).
+
+For \(m\ge29\), put \(z=6D+m-2\). The star \(S_m\) wins if
+\(z>0\) and the matching \(M_m\) if \(z<0\).
+At \(z=0\), necessarily \(m=6h+2,\ D=-h\). The matching wins for
+\(h\le16\) and the star for \(h\ge17\).
+
+For \(4\le m\le28\), use the table. Endpoints are inclusive. A dash
+means the pattern never wins.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\(m\)&\(M_m\)&\(R_m\)&\(Q_m\)&\(S_m\)\\
+\midrule
+4&\(D\le-2\)&\(-1\)&\(0\ldots3\)&\(D\ge4\)\\
+5&\(D\le-2\)&---&\(-1\ldots3\)&\(D\ge4\)\\
+6&\(D\le-3\)&---&\(-2\ldots5\)&\(D\ge6\)\\
+7&\(D\le-3\)&\(-2\)&\(-1\ldots2\)&\(D\ge3\)\\
+\(8\ldots10\)&\(D\le-3\)&---&\(-2\ldots1\)&\(D\ge2\)\\
+\(11,12\)&\(D\le-3\)&---&\(-2\ldots0\)&\(D\ge1\)\\
+13&\(D\le-3\)&---&\(-2,-1\)&\(D\ge0\)\\
+\(14,15\)&\(D\le-4\)&---&\(-3\ldots-1\)&\(D\ge0\)\\
+16&\(D\le-4\)&\(-3\)&\(-2\)&\(D\ge-1\)\\
+\(17\ldots19\)&\(D\le-4\)&---&\(-3,-2\)&\(D\ge-1\)\\
+20&\(D\le-4\)&---&\(-3\)&\(D\ge-2\)\\
+21&\(D\le-5\)&---&\(-4,-3\)&\(D\ge-2\)\\
+22&\(D\le-5\)&\(-4\)&\(-3\)&\(D\ge-2\)\\
+23&\(D\le-5\)&---&\(-4,-3\)&\(D\ge-2\)\\
+\(24\ldots28\)&\(D\le-5\)&---&\(-4\)&\(D\ge-3\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+We give a computer-assisted proof. By Theorem~\ref{thm:limit} it suffices
+at each fixed \(D\) to maximize \(A_D\), breaking ties by \(J_D\)
+provided these coefficients separate the tied patterns. We first reduce
+the range \(m\le32\) to integer partitions of \(2m\). A subset average
+then propagates the decisive inequality at 32 to every larger \(m\).
+A uniform estimate at the end allows \(k\) to vary with \(n\) without
+any bound on \(D\).
+
+For orientation, the star has \(W=\binom m2\), \(L=\binom m3\).
+The matching has \(W=L=0\). Their leading scores cross at
+\(6D+m-2=0\). The issue is whether another deletion graph can lie above
+both, and what happens when those scores agree.
+
+\newpage
+\subsection{An upper bound using only degrees}
+Let \(d_1\ge\cdots\ge d_\nu>0\) be the nonzero degrees of \(H\).
+Write \(\sigma_i=\sum_{j\le i}d_j\). For \(1\le i<d_1\) let
+\(u_i=\#\{j:d_j>i\}\). Both indices of the next bound range from
+1 to \(d_1-1\).
+Define
+\[
+ N_{ij}=\min\{\sigma_{u_-},u_-(u_+-1)\},\qquad
+ u_-=\min(u_i,u_j),\quad u_+=\max(u_i,u_j).
+\]
+
+\begin{lemma}\label{lem:upper}
+For the indicated degree sequence,
+\[
+ W=\sum_i\binom{d_i}2,\qquad
+ L\le\sum_i\binom{d_i}3
+       +\left\lfloor\frac{\sum_{i,j}N_{ij}}{2}\right\rfloor
+       +6\left\lfloor\frac{\sum_i N_{ii}}{6}\right\rfloor .
+\]
+\end{lemma}
+\begin{proof}
+Each wedge has a unique centre. A three-edge tree is a claw or a path.
+Choosing the middle edge \(ij\) and one further edge at either endpoint
+counts each path once and each triangle three times. Thus
+\[
+ L=\sum_i\binom{d_i}3+\sum_{ij\in E(H)}(d_i-1)(d_j-1)+6T .
+\]
+Count oriented edges from the first \(u_i\) vertices to the first \(u_j\).
+Reversing them interchanges the two sets. Starting from the smaller set
+bounds their number by \(\sigma_{u_-}\) and by \(u_-(u_+-1)\), since the sets
+are nested and loops are forbidden. Summing over \(i,j\) counts twice
+the edge-product sum. The number of common neighbors at \(ij\) is at most
+\(\min(d_i-1,d_j-1)\). Summing this over oriented edges bounds \(6T\) by
+the diagonal sum. Taking integer parts separately proves the claim.
+\end{proof}
+
+\paragraph{Finite verification.}
+The following pseudocode specifies the entire search for the leading
+maximizers. In the prefix test each of the first \(i\) vertices has
+at most \(i-1\) neighbors in the prefix. An outside vertex contributes
+at most \(\min(d_j,i)\) crossing edges. Thus the test cannot discard a
+realization. We need only necessary tests.
+\begin{quote}\small
+\begin{verbatim}
+for m = 3,...,32:
+  for d in nonincreasing partitions of 2*m, parts <= m:
+    discard if d[1] >= length(d)
+    for i with d[i] >= i:                         # 1-based
+      discard if sum(d[1..i]) > i*(i-1) + sum(min(d[j],i) for j > i)
+    W, U = wedge count and upper bound of Lemma 6
+    for D = -6,...,6:
+      retain all sequences attaining the largest 2*D*W + U
+\end{verbatim}
+\end{quote}
+One can enumerate the partitions by appending any integer from 1 to the
+smaller of the last part and the remaining sum, until the sum is exhausted.
+The implementation groups equal threshold sets and first retains only
+the best upper bounds for each \(W\). Both changes preserve all ties.
+
+\newpage
+\subsection{Equality sequences and finite ties}
+In total \(2{,}452{,}741\) sequences pass the degree tests,
+of which \(642{,}723\) occur at \(m=32\). For each \((m,D)\) in the loop
+the largest bound equals the largest actual \(A_D\) among
+\(S_m,M_m,Q_m\) and, when defined, \(R_m\). Every sequence attaining
+the bound is the degree sequence of one of these maximizing candidates.
+For reproducibility, here is the final comparison in the loop.
+\begin{quote}\small
+\begin{verbatim}
+for each m,D:
+  for H in the candidate list:
+    W = number of edge pairs covering three vertices
+    L = sum over edge triples of 9 if covering three vertices,
+        1 if covering four vertices, and 0 otherwise
+  take the candidates with greatest 2*D*W + L
+  check that this value equals the maximum bound
+  check equality of the two sets of sorted degree sequences
+\end{verbatim}
+\end{quote}
+Three edges on four incident vertices form a tree. Indeed a cycle uses
+all three edges on three vertices, and a disconnected three-edge forest
+uses at least five vertices. This justifies the short rule for \(L\).
+
+The degrees determine the star and matching. For \(Q_m\) with \(b>0\)
+there are \(b\) universal vertices among the \(\ell+1\) vertices.
+After removing them the extra vertex has degree zero and the remaining
+\(\ell-b\) form a clique. For \(b=0\) there is just a clique.
+For \(R_m\) the degrees are \(\ell-1\) repeated \(\ell\) times and two
+ones. The clique plus edge attains both bounds in Lemma~\ref{lem:upper}
+separately. Equality therefore requires \(T=\binom{\ell}{3}\).
+Every triangle lies among the first \(\ell\) vertices, so all their
+triples are triangles. This forces \(R_m\) itself.
+
+There are six ties for the largest \(A_D\). Here are all of them with
+the values of \(J_D\) from~\eqref{eq:fourth}, in decreasing order.
+\begin{center}
+\small
+\begin{tabular}{@{}rrcrcr@{}}
+\toprule
+\(m\)&\(D\)&Winner&\(J_D\)&Runner-up&\(J_D\)\\
+\midrule
+4&4&\(S_4\)&\(-389/16\)&\(Q_4\)&\(-641/16\)\\
+5&4&\(S_5\)&\(-1425/16\)&\(Q_5\)&\(-2109/16\)\\
+13&$-3$&\(M_{13}\)&0&\(Q_{13}\)&\(-1086\)\\
+16&$-3$&\(R_{16}\)&\(-35055/16\)&\(Q_{16}\)&\(-36885/16\)\\
+16&$-1$&\(S_{16}\)&\(-13835/4\)&\(Q_{16}\)&\(-61445/16\)\\
+32&$-5$&\(M_{32}\)&0&\(S_{32}\)&\(-31155/2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(m=29,30,31\) the switch is directly from \(M_m\) at \(D=-5\)
+to \(S_m\) at \(D=-4\). For \(4\le m\le32\) the matching wins at
+\(-6\) and the star at 6, strictly in \(A_D\). As \(W\) is smallest
+and largest there, respectively, the same winners persist outside the
+tested interval. This proves the fixed-offset assertions through \(m=32\).
+
+\newpage
+\subsection{Propagation and the critical offset}
+At \(m=32,D=-5\) the bound just proved says \(L\le10W\), with
+equality precisely for the star and matching. We claim that for every
+\(m\ge32\),
+\begin{equation}\label{eq:prop}
+                         3L\le(m-2)W
+\end{equation}
+with the same equality cases. Sum the 32-edge inequality over all
+32-subsets of \(E(H)\). Each triple occurs \(\binom{m-3}{29}\) times
+and each pair \(\binom{m-2}{30}\) times. Their multiplicities give
+\eqref{eq:prop}. A family of at least four distinct pairwise intersecting
+edges is a star. Indeed, given \(xy,xz\), an edge avoiding \(x\) must
+be \(yz\), and no fourth edge can meet all three. Consequently any other
+pattern besides a star or matching has both an adjacent and a disjoint
+pair. A 32-subset containing both witnesses makes the sum strict.
+
+It follows that \(A_D(H)\le (6D+m-2)W/3\). The star attains the upper
+bound when \(W\) is largest, and the matching when \(W=0\).
+At \(6D+m-2=0\) only these two tie. For the star, each triple has
+\(v=4,c=4\) and each quadruple has \(v=5,c=5\). Hence
+\begin{equation}\label{eq:starJ}
+ J_D(S_m)=\binom m2D(\beta+3/2)
+   +\binom m3(19\beta/2-87/8)-\frac{21}{16}\binom m4 .
+\end{equation}
+For \(m=6h+2,\ D=-h\), substitute \(\beta=(3+h)/4\). The ratios
+of the last two binomial coefficients to the first are \(2h\) and
+\(h(6h-1)/2\), respectively. This gives
+\[
+ J_{-h}(S_{6h+2})=\binom{6h+2}2\,\frac{3h(6h-97)}{32}.
+\]
+It is negative up to \(h=16\) and positive from \(h=17\).
+The matching has zero correction. This settles all fixed offsets.
+
+\subsection{Uniformity in the order}
+To justify a single threshold in \(n\) for each fixed \(m\), put
+\(\eta=(k)_3/(k^2(n)_4)>0\). The adjacent-pair excess is \(D\eta\).
+For a forest with \(r\ge3\) and \(k\ge v\), \(v\ge4\) and
+\[
+ \frac{g_B}{\eta}
+ =c(B)k^{2-r}(k-3)\prod_{i=4}^{v-1}\frac{k-i}{n-i}
+ \le 2^r k^{3-r}\le 2^r .
+\]
+Here a component of size \(j\) contributes at most \(2^{j-1}\).
+The bound also holds if \(k<v\) or \(B\) is cyclic. In comparing two
+patterns, all terms from \(r\ge3\) together change the difference by
+at most \(2\cdot3^m\eta\) in absolute value. Thus for
+\(|D|>2\cdot3^m\) a difference of just one wedge decides the order.
+For \(m\ge4\) the extreme wedge counts uniquely determine the two
+patterns. The remaining offsets and patterns form finite sets, so the
+maximum of their thresholds suffices. This proves
+Theorem~\ref{thm:eventual}.\hfill\(\square\)
+
+\newpage
+\section{Boundary cases and numerical evidence}
+For \(m=1\) there is just one choice up to relabelling. For \(m=2\)
+the exact pair difference decides the comparison. The star wins for
+\(D>0\), the matching for \(D<0\), and the two tie for \(D=0\).
+For \(m=3\), the triangle and the claw have equal \(W\).
+Their exact difference in favour of the triangle is
+\(4(k)_4/(k^3(n)_4)\)~\cite{Nistal}. They tie at \(k=3\).
+For all sufficiently large \(n\) and \(k\ge4\), the triangle wins
+at \(D\ge-1\), and the matching at \(D\le-2\).
+This follows from the \(m=3\) row of the degree check and the same
+uniform bound. At \(k=3\) both the triangle and the claw are optimal.
+
+For four edges, fewer than eight vertices prevent some patterns from
+occurring. The following list completes the small cases. Read each row
+in order from \(k=3\) through \(k=n\). Braces indicate a tie.
+The entries follow from~\eqref{eq:sieve} restricted to rows whose
+supports fit the host, before clearing the denominator \((n)_8\).
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+\(n\)&Maximizing deletion patterns\\
+\midrule
+4&\(Q,\ \{Q,C_4\}\)\\
+5&\(S,\ S,\ R\)\\
+6&\(S,\ S,\ Q,\ 2P_3\)\\
+7&\(S,\ S,\ S,\ \{Q,R\},\ P_3\sq2K_2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Independent checks.}
+The program \texttt{experiments/exact.py} constructs the labelled orbits
+on eight vertices. They are disjoint and their union contains exactly
+\(\binom{28}{4}=20475\) edge sets. An integer sweep over
+\(8\le n\le1000,\ 3\le k\le n\) gives the following frequencies.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Pattern&\(S\)&\(Q\)&\(R\)&\(M\)&Total\\
+\midrule
+Wins&372750&990&246&124500&498486\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are no ties in this range. For all 1,263 feasible choices of
+\(n,k,H\) from \(n=4\) through 17, an independent sum of integer
+Laplacian minors agrees with the absolute counts. The program groups
+vertex sets by their intersection with the support of \(H\).
+
+The degree search uses \texttt{degree\_bounds.py}. A second implementation,
+\texttt{degree\_audit.c}, enumerates degree multiplicities and uses the
+Havel--Hakimi algorithm. It reproduces the same sequence counts and
+leading ties with separate bounds on neighbor capacities. For a further
+check, \texttt{laplacian.py} computes the expansions by averaging
+\(\det(I-\mathcal L_F/k)\), where \(\mathcal L_F\) is the Laplacian of the forbidden edges
+inside a sampled \(k\)-set. This determinant is the clique-normalized
+spanning count by the matrix-tree theorem on the subspace perpendicular
+to the constants. The calculation recovers every entry in the tie table
+and checks~\eqref{eq:starJ} on the critical line for \(1\le h\le40\).
+
+\newpage
+\section{Related work}
+The two normalizations of subtree counts lead to different questions.
+The order distribution of a uniform subtree of \(G\) is
+\(p_G(k)=s_k(G)/\sum_j s_j(G)\). The fraction \(f_H\) in
+\eqref{eq:sieve} instead divides by a number depending only on \(n,k\).
+For two hosts with positive counts at every order, write
+\(\rho(k)=s_k(G_1)/s_k(G_2)\). If \(K\) has law \(p_{G_2}\), then
+\[
+ \frac{p_{G_1}(k)}{p_{G_2}(k)}
+          =\frac{\rho(k)}{\mathbb E \rho(K)}.
+\]
+In particular the probability comparison uses a moving reference
+value. The absolute count comparison asks whether \(\rho(k)>1\).
+
+Chin, Gordon, MacPhee and Vincent~\cite{Chin} posed fixed-order and
+fixed-size questions concerning subtree statistics. Luo, Xu and
+Tian~\cite{Luo} studied the order distribution in the clique and edge
+dependence. Chen, Jin, Li and Ma~\cite{Chen} prove monotonicity in
+\(k\) of \(s_k(G)/s_k(K_n)\) for each fixed host, using a coupling of
+consecutive orders. Cambie, Jooken and Wagner~\cite{CJW} derive the
+corresponding count inequalities from a comparison at the two largest
+orders. Both works obtain the maximum mean subtree order.
+
+Schubr~\cite{SchubrF} gives the fixed-order forest inclusion probability
+in Proposition~2.2, including the two pair types. His incidence test
+and his formula for a clique with one special vertex~\cite{SchubrA}
+compare order distributions when one adds an edge or increases incident
+weights. The fixed-forest count and the spanning version of the complement
+sieve already appear in Moon~\cite[Sections 6.2--6.3]{Moon}.
+Cameron and Kagan~\cite{CK} give a short determinant proof of the
+extension formula.
+
+Closest to our question is Nistal's manuscript of 28 December
+2026~\cite{Nistal}. It contains~\eqref{eq:sieve}, the exact pair difference
+with the opposite orientation, and estimates before normalization.
+It proves that for \(n\) sufficiently large and
+\(2\le m\le\varepsilon n\) the star deletion maximizes the probability
+at each nonspanning order, while the matching deletion maximizes
+the spanning probability. For fixed \(m\), its pair estimate leaves an
+error of order \(n^{-3}\), the scale of the entire comparison for bounded
+\(D\). Resolving that error gives the two intermediate maximizers of
+Theorem~\ref{thm:four}. We make no assertion for growing \(m\) in
+Theorem~\ref{thm:eventual}.
+
+At \(k=n\), Shier~\cite{Shier} proves matching optimality for
+\(2m\le n\). Gilbert and Myrvold~\cite{GM} compare spanning counts
+for path and cycle complements. Tamura and Palacios~\cite{TP} use \(W\)
+as an interaction number in a stability analysis and higher rankings
+of spanning counts. Maximizing \(W\) itself is classical~\cite{AK}.
+Our comparison at the transition also requires a count of trees and
+triangles among the missing triples, and sometimes one more coefficient.
+
+\newpage
+\section{Formal verification and computation}
+The \href{\repo}{accompanying project} uses Lean~4.24.0 and Mathlib
+at revision \texttt{f897ebcf72cd}. In the namespace \texttt{Subtree},
+\texttt{four\_extremal\_phases} has the following mathematical content.
+For every finite vertex type \(V\) of size \(n\ge17\) and \(3\le k\le n\),
+a maximizer exists, and for every simple graph \(G\) on \(V\),
+\[
+ \begin{aligned}
+ &|E(\overline G)|=4\ \text{ and }\
+   \bigl[\forall J,\ |E(\overline J)|=4\ \Longrightarrow\ s_k(J)\le s_k(G)\bigr]\\
+ &\hspace{20mm}\Longleftrightarrow\quad
+ E(\overline G)\text{ is an embedding of the winning template.}
+ \end{aligned}
+\]
+For such a maximizer, equality for any competitor holds precisely
+under isomorphism. The statement \texttt{all\_orders} covers \(n\ge8\)
+with the six corrections. The theorem \texttt{treeOn\_iff\_isTree}
+identifies the counted object with Mathlib's tree predicate on the chosen
+vertex set. The proof includes the extension recurrence, inclusion--exclusion,
+coverage by the eleven templates, separation of their orbits, evaluation
+of their scores and every inequality in the four-edge argument.
+
+For the general problem, \texttt{fixed\_offset\_limit} and
+\texttt{second\_order} prove the two successive limits in~\eqref{eq:exp}
+for actual embedded graphs. In particular the second limit is
+\[
+ \lim n\left(n^3(f_H-f_{M_m})-\tfrac38 A_D(H)\right)=J_D(H).
+\]
+The sharper remainder estimate in~\eqref{eq:exp} is proved in the text.
+The theorems \texttt{critical\_limit} and \texttt{critical\_comparison}
+formalize the star--matching tie and its strict resolution. The general
+degree bound, finite search, propagation and uniformity argument of
+Theorem~\ref{thm:eventual} are outside the Lean verification.
+
+The generated relabellings and component witnesses are checked by Lean.
+Its kernel verifies the finite decisions and the normalized polynomial
+identities. The axiom reports contain only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The repository includes
+the build and audit output. Separately, \texttt{positivity.py} reproduces
+the 28 gaps and tests an alternative set of 210 direct comparisons, each
+with a positive constant and nonnegative coefficients.
+
+\paragraph{Provenance.}
+The requester supplied the proposed four-edge theorem, preliminary
+evidence, references, candidate proof methods and a conjectured leading
+limit. OpenAI Codex developed the proofs and the further classification,
+implemented the experiments and formalization, searched the literature
+and wrote this manuscript. This is AI-assisted research without independent
+human peer review. The search report records the limits of the priority
+assessment.
+
+\newpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{AK}
+R. Ahlswede and G. O. H. Katona,
+\href{https://doi.org/10.1007/BF01902206}{\emph{Graphs with maximal number of adjacent pairs of edges}},
+Acta Math. Acad. Sci. Hungar. \textbf{32} (1978), 97--120.
+
+\bibitem{CJW}
+S. Cambie, J. Jooken and S. Wagner, \emph{On the extrema of the mean
+subtree order of graphs}, \arxiv{2508.20593v2} (2026).
+
+\bibitem{CK}
+P. J. Cameron and M. Kagan, \emph{Number of spanning trees containing
+a given forest}, \arxiv{2210.09009} (2022).
+
+\bibitem{Chen}
+J. Chen, X. Jin, Z. Li and H. Ma, \emph{Subtree counts and the maximum
+mean subtree order}, \arxiv{2609.14355} (2026).
+
+\bibitem{Chin}
+A. J. Chin, G. Gordon, K. J. MacPhee and C. Vincent,
+\href{https://doi.org/10.1002/jgt.22359}{\emph{Subtrees of graphs}},
+J. Graph Theory \textbf{89} (2018), 413--438.
+
+\bibitem{GM}
+B. Gilbert and W. Myrvold, \emph{Maximizing spanning trees in almost
+complete graphs}, Networks \textbf{30} (1997), 97--104.
+
+\bibitem{Luo}
+Z. Luo, K. Xu and J. Tian,
+\href{https://doi.org/10.1016/j.disc.2023.113654}{\emph{Random subtrees and
+unimodal sequences in graphs}}, Discrete Math. \textbf{347} (2024), 113654.
+
+\bibitem{Moon}
+J. W. Moon,
+\href{https://www.math.ucla.edu/~pak/hidden/papers/Moon-counting_labelled_trees.pdf}{\emph{Counting Labelled Trees}},
+Canadian Mathematical Monographs, no.~1, Canadian Mathematical Congress,
+1970.
+
+\bibitem{Nistal}
+J. Nistal,
+\href{https://github.com/n1stal/conjecture-lab/blob/a7e5ffd2f9872763c0412b444229cb827eedc831/papers/near-complete/paper.tex}{\emph{The order of a uniform tree subgraph near the complete graph}},
+Conjecture Lab manuscript, 28 December 2026, commit \texttt{a7e5ffd2f987}.
+
+\bibitem{SchubrF}
+S. Schubr,
+\href{https://research.luminaryoddities.org/LO-2026-0162/v/2}{\emph{Edge correlations in weighted random subtrees of the complete graph:
+a sharp bound and the activity phase diagram}},
+Luminary Research Archive, edition 2, 26 November 2026.
+\href{https://doi.org/10.5281/zenodo.24564864}{Zenodo 24564864}.
+
+\bibitem{SchubrA}
+S. Schubr,
+\href{https://research.luminaryoddities.org/LO-2026-0245/v/1}{\emph{Order comparisons for random subtrees on graphs with pendant cycles and nearly complete graphs}},
+Luminary Research Archive, edition 1, 29 November 2026.
+\href{https://doi.org/10.5281/zenodo.24663405}{Zenodo 24663405}.
+
+\bibitem{Shier}
+D. R. Shier,
+\href{https://doi.org/10.6028/jres.078b.023}{\emph{Maximizing the number of spanning trees in a graph with \(n\) nodes and \(m\) edges}},
+J. Res. Nat. Bur. Standards Sect. B \textbf{78} (1974), 193--196.
+
+\bibitem{TP}
+S. Tamura and J. L. Palacios,
+\emph{Edge-defect spectral methods for higher-order rankings of spanning tree counts},
+\arxiv{2609.33979} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

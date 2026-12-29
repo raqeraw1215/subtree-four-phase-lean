@@ -1,0 +1,94 @@
+Subtree.four_extremal_phases.{u_2} (V : Type u_2) [Fintype V] [DecidableEq V] (k : ℕ) (hn : 17 ≤ Fintype.card V)
+  (hk : 3 ≤ k) (hle : k ≤ Fintype.card V) : UniquePhase V k (phase (Fintype.card V) k)
+Subtree.strict_optimality.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] {k : ℕ} {H J : Edges V}
+  (hn : 17 ≤ Fintype.card V) (hk : 3 ≤ k) (hle : k ≤ Fintype.card V) (h : HasShape H (phase (Fintype.card V) k))
+  (js : Simple J) (jc : Finset.card J = 4) (hj : ¬HasShape J (phase (Fintype.card V) k)) :
+  subtreeCount (deleted J) k < subtreeCount (deleted H) k
+Subtree.all_orders.{u_1} (V : Type u_1) [Fintype V] [DecidableEq V] (k : ℕ) (hn : 8 ≤ Fintype.card V) (hk : 3 ≤ k)
+  (hle : k ≤ Fintype.card V) : UniquePhase V k (corrected (Fintype.card V) k)
+Subtree.fixed_offset_limit.{u_1, u_2} {U : Type u_1} {V : Type u_2} [DecidableEq U] [DecidableEq V] [Fintype U]
+  [Fintype V] {n k : ℕ → ℕ} {D : ℤ} (h : Slice n k D) (H : Edges U) (M : Edges V) (hs : Simple H) (hm : Matching M)
+  (he : Finset.card M = Finset.card H) (f : (j : ℕ) → U ↪ Fin (n j)) (g : (j : ℕ) → V ↪ Fin (n j)) :
+  Filter.Tendsto (fun j => ↑(n j) ^ 3 * (↑(fraction (k j) (relabel (f j) H)) - ↑(fraction (k j) (relabel (g j) M))))
+    Filter.atTop (nhds (3 / 8 * (2 * ↑D * ↑(wedges H) + ↑(treeTriples H) + 9 * ↑(triangles H))))
+Subtree.second_order.{u_1, u_2} {U : Type u_1} {V : Type u_2} [DecidableEq U] [DecidableEq V] [Fintype U] [Fintype V]
+  {n k : ℕ → ℕ} {D : ℤ} (h : Slice n k D) (H : Edges U) (M : Edges V) (hs : Simple H) (hm : Matching M)
+  (he : Finset.card M = Finset.card H) (f : (j : ℕ) → U ↪ Fin (n j)) (g : (j : ℕ) → V ↪ Fin (n j)) :
+  Expansion n (fun j => ↑(n j) ^ 3 * (↑(fraction (k j) (relabel (f j) H)) - ↑(fraction (k j) (relabel (g j) M))))
+    (leading D H) (correction D H)
+Subtree.critical_limit.{u_1, u_2} {U : Type u_1} {V : Type u_2} [DecidableEq U] [DecidableEq V] [Fintype U] [Fintype V]
+  {n k : ℕ → ℕ} {p : ℕ} (hp : 1 ≤ p) (h : Slice n k (-↑p)) (S : Edges U) (M : Edges V) (hs : Subtree.Star S)
+  (hm : Matching M) (he : Finset.card M = Finset.card S) (hc : Finset.card S = 6 * p + 2) (f : (j : ℕ) → U ↪ Fin (n j))
+  (g : (j : ℕ) → V ↪ Fin (n j)) :
+  Filter.Tendsto (fun j => ↑(n j) ^ 4 * (↑(fraction (k j) (relabel (f j) S)) - ↑(fraction (k j) (relabel (g j) M))))
+    Filter.atTop (nhds (↑((Finset.card S).choose 2) * (3 * ↑p * (6 * ↑p - 97) / 32)))
+Subtree.critical_comparison.{u_1, u_2} {U : Type u_1} {V : Type u_2} [DecidableEq U] [DecidableEq V] [Fintype U]
+  [Fintype V] {n k : ℕ → ℕ} {p : ℕ} (hp : 1 ≤ p) (h : Slice n k (-↑p)) (S : Edges U) (M : Edges V) (hs : Subtree.Star S)
+  (hm : Matching M) (he : Finset.card M = Finset.card S) (hc : Finset.card S = 6 * p + 2) (f : (j : ℕ) → U ↪ Fin (n j))
+  (g : (j : ℕ) → V ↪ Fin (n j)) :
+  ∀ᶠ (j : ℕ) in Filter.atTop,
+    if p ≤ 16 then subtreeCount (deleted (relabel (f j) S)) (k j) < subtreeCount (deleted (relabel (g j) M)) (k j)
+    else subtreeCount (deleted (relabel (g j) M)) (k j) < subtreeCount (deleted (relabel (f j) S)) (k j)
+def Subtree.TreeOn.{u_1} : {V : Type u_1} → [DecidableEq V] → Finset V → Edges V → Prop :=
+fun {V} [DecidableEq V] S T => Legal S T ∧ (graph T).IsAcyclic ∧ Finset.card T + 1 = S.card
+def Subtree.subtreeCount.{u_1} : {V : Type u_1} → [DecidableEq V] → [Fintype V] → SimpleGraph V → ℕ → ℕ :=
+fun {V} [DecidableEq V] [Fintype V] G k => ∑ S ∈ choices V k, {T ∈ extensions S ∅ | ↑T ⊆ G.edgeSet}.card
+def Subtree.missing.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → SimpleGraph V → Edges V :=
+fun {V} [Fintype V] [DecidableEq V] G => Gᶜ.edgeFinset
+def Subtree.Maximizes.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → SimpleGraph V → ℕ → Prop :=
+fun {V} [Fintype V] [DecidableEq V] G k =>
+  Finset.card (missing G) = 4 ∧ ∀ (J : SimpleGraph V), Finset.card (missing J) = 4 → subtreeCount J k ≤ subtreeCount G k
+def Subtree.HasShape.{u_1} : {V : Type u_1} → Edges V → Shape → Prop :=
+fun {V} H t => ∃ f, relabel f (template t) = H
+def Subtree.UniquePhase.{u_2} : (V : Type u_2) → [Fintype V] → [DecidableEq V] → ℕ → Shape → Prop :=
+fun V [Fintype V] [DecidableEq V] k t =>
+  (∃ G, Maximizes G k) ∧
+    (∀ (G : SimpleGraph V), Maximizes G k ↔ HasShape (missing G) t) ∧
+      ∀ (G J : SimpleGraph V),
+        Maximizes G k →
+          Finset.card (missing J) = 4 →
+            (subtreeCount J k = subtreeCount G k ↔ Nonempty (J ≃g G)) ∧
+              (¬Nonempty (J ≃g G) → subtreeCount J k < subtreeCount G k)
+def Subtree.phase : ℕ → ℕ → Shape :=
+fun n k =>
+  if 4 ≤ delta n k then Shape.star
+  else if 0 ≤ delta n k then Shape.paw else if delta n k = -1 then Shape.triE else Shape.match4
+def Subtree.corrected : ℕ → ℕ → Shape :=
+fun n k =>
+  if n = 8 ∨ n = 12 ∨ n = 16 then
+    if delta n k = 3 then Shape.star else if delta n k = -1 then Shape.match4 else phase n k
+  else phase n k
+'Subtree.treeOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.treeOn_iff_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.Parts.acyclic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.forest_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.extension_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.cayley' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.complete_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.containing_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.forest_inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.cycle_inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.count_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.inclusion_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.orbit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.profile_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.HasShape.fraction_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.scaled_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.score_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.strict_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.strict_optimality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.four_extremal_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.corrected_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.initial_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.Asymptotic.term_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.fixed_offset_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.Slice.kernel_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.Slice.pair_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.second_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.Star.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.critical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtree.critical_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]

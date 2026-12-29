@@ -1,0 +1,44 @@
+Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+
+Dependency commits
+mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+plausible dfd06ebfe8d0e8fa7faba9cb5e5a2e74e7bd2805
+LeanSearchClient 99657ad92e23804e279f77ea6dbdeebaa1317b98
+importGraph d768126816be17600904726ca7976b185786e6b9
+proofwidgets 556caed0eadb7901e068131d1be208dd907d07a2
+aesop 725ac8cd67acd70a7beaf47c3725e23484c1ef50
+Qq dea6a3361fa36d5a13f87333dc506ada582e025c
+batteries 8da40b72fece29b7d3fe3d768bac4c8910ce9bee
+Cli 91c18fa62838ad0ab7384c03c9684d99d306e1da
+
+$ lake clean Subtree
+$ lake build
+✔ [1615/1641] Built Subtree.Components (7.5s)
+✔ [1616/1641] Built Subtree.Rank (5.7s)
+✔ [1617/1641] Built Subtree.DoubleCount (7.3s)
+✔ [1618/1641] Built Subtree.Extension (6.1s)
+✔ [1619/1641] Built Subtree.Inclusion (6.3s)
+✔ [1620/1641] Built Subtree.Counts (5.7s)
+✔ [1621/1641] Built Subtree.Labels (5.7s)
+✔ [1622/1641] Built Subtree.Trees (6.2s)
+✔ [1623/1641] Built Subtree.Patterns (6.3s)
+✔ [1624/1641] Built Subtree.Profile (9.5s)
+✔ [1625/1641] Built Subtree.Catalogue (9.7s)
+✔ [1626/1641] Built Subtree.Limits (7.9s)
+✔ [1627/1641] Built Subtree.Table (9.3s)
+✔ [1628/1641] Built Subtree.Classification (8.3s)
+✔ [1629/1641] Built Subtree.Motifs (8.2s)
+✔ [1630/1641] Built Subtree.Expansion (10s)
+✔ [1631/1641] Built Subtree.Extremes (7.7s)
+✔ [1632/1641] Built Subtree.Scale (8.6s)
+✔ [1633/1641] Built Subtree.Asymptotic (9.9s)
+✔ [1634/1641] Built Subtree.SecondOrder (12s)
+✔ [1635/1641] Built Subtree.Chambers (18s)
+✔ [1636/1641] Built Subtree.Tie (9.7s)
+✔ [1637/1641] Built Subtree.Comparison (9.9s)
+✔ [1638/1641] Built Subtree.Main (15s)
+✔ [1639/1641] Built Subtree.Small (15s)
+✔ [1640/1641] Built Subtree (10s)
+Build completed successfully (1641 jobs).
+
+34 axiom reports checked. Source scan passed for 27 Lean files.
